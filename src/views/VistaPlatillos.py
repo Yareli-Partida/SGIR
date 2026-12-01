@@ -23,8 +23,11 @@ class VistaPlatillos(VistaBase):
         super().__init__()
         self.console = console
 
-        self.tabla_platillos = Table(title="Platillos")
+        self.tabla_platillos = Table()
         self.configurar_tabla_platillos()
+
+        self.tabla_platillos_por_categoria = Table()
+        self.configurar_tabla_por_categoria()
 
         self.tabla_detalles = Table(title="Detalles")
         self.tabla_detalles.show_header = False
@@ -56,10 +59,19 @@ class VistaPlatillos(VistaBase):
 
         self.crear_banda_opciones_principal()
 
-    def mostrar_todos_platillos(self, pag_actual, total_pag):
+    def mostrar_todos_platillos(self, pag_actual, total_pag, codigo_busqueda=0, param_busqueda=None):
         self.resetear_vista()
 
-        self.layout["main"].update(Align.center(self.tabla_platillos, vertical="top"))
+        if codigo_busqueda == 0:
+            self.tabla_platillos.title="Platillos"
+            self.layout["main"].update(Align.center(self.tabla_platillos, vertical="top"))
+        elif codigo_busqueda == 1:
+            self.tabla_platillos_por_categoria.title = f"Resultados de búsqueda por categoría: {param_busqueda}"
+            self.layout["main"].update(Align.center(self.tabla_platillos_por_categoria, vertical="top"))
+        elif codigo_busqueda == 2:
+            self.tabla_platillos.title = f"Resultados de búsqueda por nombre: {param_busqueda}"
+            self.layout["main"].update(Align.center(self.tabla_platillos, vertical="top"))
+
         self.mostrar_conteo_paginas(pag_actual, total_pag)
 
     def configurar_tabla_platillos(self):
@@ -70,6 +82,15 @@ class VistaPlatillos(VistaBase):
 
     def crear_elemento_tabla_platillos(self, platillo: Platillo, idx:int):
         self.tabla_platillos.add_row(str(idx), platillo.nombre, platillo.categoria.nombre)
+
+    def configurar_tabla_por_categoria(self):
+        columnas = ["#", "Nombre"]
+
+        for columna in columnas:
+            self.tabla_platillos_por_categoria.add_column(columna)
+
+    def crear_elemento_tabla_por_categoria(self, platillo: Platillo, idx:int):
+        self.tabla_platillos_por_categoria.add_row(str(idx), platillo.nombre, platillo.categoria.nombre)
 
     def mostrar_detalles_platillo(self, platillo: Platillo | None, datos_editados, menus_activos:list[Menu]):
         self.resetear_vista()

@@ -15,6 +15,8 @@ class ControladorPlatillos:
         self.platillo_actual = None
         self.menus_de_platillo = []
         self.formulario = {}
+        self.ultimo_codigo_busqueda = 0
+        self.ultimo_param_busqueda = None
 
         self.pagina_actual_lista_platillos = 1
         self.pagina_actual_lista_categorias = 1
@@ -47,7 +49,8 @@ class ControladorPlatillos:
             self.platillos_a_mostrar = self.servicio_platillos.obtener_platillos()
 
         self.vista.mostrar_todos_platillos(self.pagina_actual_lista_platillos,
-                                           self.obtener_total_paginas_platillos(self.platillos_a_mostrar))
+                                           self.obtener_total_paginas_platillos(self.platillos_a_mostrar),
+                                           self.ultimo_codigo_busqueda, self.ultimo_param_busqueda)
 
         if pag_platillos is None:
             pag_platillos, hay_prox_pag = self.paginar_lista_platillos(self.platillos_a_mostrar,
@@ -63,8 +66,12 @@ class ControladorPlatillos:
             idx_ui = (self.pagina_actual_lista_platillos - 1) * lineas_disp
 
         for platillo in pag_platillos:
-            idx_ui += 1
-            self.vista.crear_elemento_tabla_platillos(platillo, idx_ui)
+            if self.ultimo_codigo_busqueda == 0 or self.ultimo_codigo_busqueda == 2:
+                idx_ui += 1
+                self.vista.crear_elemento_tabla_platillos(platillo, idx_ui)
+            else:
+                idx_ui += 1
+                self.vista.crear_elemento_tabla_por_categoria(platillo, idx_ui)
 
         self.vista.refrescar_pantalla()
         self.vista.mostrar_menu_platillos_prompt()
@@ -219,11 +226,12 @@ class ControladorPlatillos:
 
                 if len(resultados_obtenidos):
                     self.platillos_a_mostrar = resultados_obtenidos
+                    self.ultimo_codigo_busqueda = 2
+                    self.ultimo_param_busqueda = nombre
                 else:
                     self.vista.refrescar_pantalla()
                     self.vista.mostrar_mensaje_no_resultados_busqueda_av()
                     self.vista.refrescar_pantalla()
-                    self.vista.mostrar_opciones_busqueda_av_prompt()
 
                 # esta línea se queda aquí
                 self.mostrar_lista_platillos()
@@ -244,6 +252,8 @@ class ControladorPlatillos:
 
                 if len(resultados_obtenidos):
                     self.platillos_a_mostrar = resultados_obtenidos
+                    self.ultimo_codigo_busqueda = 1
+                    self.ultimo_param_busqueda = [categorias_lista[i] for i in range(len(categorias_lista)) if i == int(num_cat) - 1][0].nombre
                 else:
                     self.vista.refrescar_pantalla()
                     self.vista.mostrar_mensaje_no_resultados_busqueda_av()
@@ -255,6 +265,8 @@ class ControladorPlatillos:
             case "3":
                 # Restablece los resultados para mostrarlos todos, algo como así:
                 self.platillos_a_mostrar = self.servicio_platillos.obtener_platillos()
+                self.ultimo_codigo_busqueda = 0
+                self.ultimo_param_busqueda = None
 
                 self.mostrar_lista_platillos()
 
