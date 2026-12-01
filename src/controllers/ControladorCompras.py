@@ -23,6 +23,8 @@ class ControladorCompras:
         self.compra_actual = None
         self.formulario = {"insumos":[], "item_borrado":False}
         self.insumo_idx = {}
+        self.ultimo_codigo_busqueda = 0
+        self.ultimo_param_busqueda = None
 
         self.pagina_actual_lista_compras = 1
         self.pagina_actual_lista_detalles = 1
@@ -65,7 +67,8 @@ class ControladorCompras:
             self.compras_a_mostrar = self.servicio_compra.obtener_compras()
 
         self.vista.mostrar_todas_compras(self.pagina_actual_lista_compras,
-                                         self.obtener_total_paginas_lista_compras(self.compras_a_mostrar))
+                                         self.obtener_total_paginas_lista_compras(self.compras_a_mostrar),
+                                         self.ultimo_codigo_busqueda, self.ultimo_param_busqueda)
 
         if lista_compras is None:
             lista_compras, hay_prox_pag = self.paginar_lista_compras(self.compras_a_mostrar,
@@ -81,8 +84,15 @@ class ControladorCompras:
             idx_ui = (self.pagina_actual_lista_compras - 1) * lineas_disp
 
         for compra in lista_compras:
-            idx_ui += 1
-            self.vista.crear_elemento_tabla_compras(compra, idx_ui)
+            if self.ultimo_codigo_busqueda == 0:
+                idx_ui += 1
+                self.vista.crear_elemento_tabla_compras(compra, idx_ui)
+            elif self.ultimo_codigo_busqueda == 1:
+                idx_ui += 1
+                self.vista.crear_elemento_tabla_compras_por_fecha(compra, idx_ui)
+            elif self.ultimo_codigo_busqueda == 2:
+                idx_ui += 1
+                self.vista.crear_elemento_tabla_compras_por_prov(compra, idx_ui)
 
         self.vista.refrescar_pantalla()
         self.vista.mostrar_menu_compras_prompt()
@@ -331,6 +341,9 @@ class ControladorCompras:
                 try:
                     resultados_busqueda = self.servicio_compra.obtener_compras_por_fecha(fecha)
                     self.compras_a_mostrar = resultados_busqueda
+
+                    self.ultimo_codigo_busqueda = 1
+                    self.ultimo_param_busqueda = fecha
                 except IndexError, Error:
                     self.vista.refrescar_pantalla()
                     self.vista.mostrar_mensaje_no_resultados_busqueda_av()
@@ -360,6 +373,8 @@ class ControladorCompras:
 
                 if len(resultados_busqueda):
                     self.compras_a_mostrar = resultados_busqueda
+                    self.ultimo_codigo_busqueda = 2
+                    self.ultimo_param_busqueda = lista_proveedores[int(seleccion)-1].nombre
                 else:
                     self.vista.refrescar_pantalla()
                     self.vista.mostrar_mensaje_no_resultados_busqueda_av()
@@ -369,6 +384,8 @@ class ControladorCompras:
             case "3":
                 # buscar todos (restaurar búsqueda)
                 self.compras_a_mostrar = self.servicio_compra.obtener_compras()
+                self.ultimo_codigo_busqueda = 0
+                self.ultimo_param_busqueda = None
 
                 self.mostrar_lista_compras()
 

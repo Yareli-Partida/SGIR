@@ -28,6 +28,12 @@ class VistaCompras(VistaBase):
         self.tabla_compras = Table(title="Compras")
         self.configurar_tabla_compras()
 
+        self.tabla_compras_por_prov = Table()
+        self.configurar_tabla_compras_por_prov()
+
+        self.tabla_compras_por_fecha = Table()
+        self.configurar_tabla_compras_por_fecha()
+
         self.tabla_detalles_menu = Table(title="Detalles")
         self.configurar_tabla_detalles_compra()
 
@@ -58,10 +64,18 @@ class VistaCompras(VistaBase):
 
         self.crear_banda_opciones_principal()
 
-    def mostrar_todas_compras(self, pag_actual, total_pag):
+    def mostrar_todas_compras(self, pag_actual, total_pag, codigo_busqueda=0, param_busqueda=None):
         self.resetear_vista()
 
-        self.layout["main"].update(Align.center(self.tabla_compras, vertical="top"))
+        if codigo_busqueda == 0:
+            self.layout["main"].update(Align.center(self.tabla_compras, vertical="top"))
+        elif codigo_busqueda == 1:
+            self.tabla_compras_por_fecha.title = f"Resultados de búsqueda por fecha: {param_busqueda}"
+            self.layout["main"].update(Align.center(self.tabla_compras_por_fecha, vertical="top"))
+        elif codigo_busqueda == 2:
+            self.tabla_compras_por_prov.title = f"Resultados de búsqueda por proveedor: {param_busqueda}"
+            self.layout["main"].update(Align.center(self.tabla_compras_por_prov, vertical="top"))
+
         self.mostrar_conteo_paginas(pag_actual, total_pag)
 
     def configurar_tabla_compras(self):
@@ -72,6 +86,24 @@ class VistaCompras(VistaBase):
 
     def crear_elemento_tabla_compras(self, compra: Compra, idx_ui:int):
         self.tabla_compras.add_row(str(idx_ui), str(compra.fecha_creacion), f"${str(compra.total_bruto)}", compra.proveedor.nombre)
+
+    def configurar_tabla_compras_por_prov(self):
+        columnas = ["#", "Fecha de creación", "Total bruto"]
+
+        for columna in columnas:
+            self.tabla_compras_por_prov.add_column(columna)
+
+    def crear_elemento_tabla_compras_por_prov(self, compra: Compra, idx_ui:int):
+        self.tabla_compras_por_prov.add_row(str(idx_ui), str(compra.fecha_creacion), f"${str(compra.total_bruto)}")
+
+    def configurar_tabla_compras_por_fecha(self):
+        columnas = ["#", "Total bruto", "Proveedor"]
+
+        for columna in columnas:
+            self.tabla_compras_por_fecha.add_column(columna)
+
+    def crear_elemento_tabla_compras_por_fecha(self, compra: Compra, idx_ui:int):
+        self.tabla_compras_por_fecha.add_row(str(idx_ui), f"${str(compra.total_bruto)}", compra.proveedor.nombre)
 
     def mostrar_detalles_compra(self, compra: Compra | None, lista_compras:list[DetalleCompra], pag_actual:int, pag_total:int, datos_editados, mapa_insumos):
         self.resetear_vista()
