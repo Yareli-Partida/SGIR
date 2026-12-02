@@ -19,6 +19,8 @@ class ControladorMerma:
         self.validador = validador
         self.merma_actual = None
         self.formulario = {}
+        self.ultimo_codigo_busqueda = 0
+        self.ultimo_param_busqueda = None
 
         self.mermas_a_mostrar = None
 
@@ -52,7 +54,8 @@ class ControladorMerma:
             self.mermas_a_mostrar = self.servicio_merma.obtener_mermas()
 
         self.vista.mostrar_toda_merma(self.pagina_actual_lista_mermas,
-                                      self.obtener_total_paginas_lista_merma(self.mermas_a_mostrar))
+                                      self.obtener_total_paginas_lista_merma(self.mermas_a_mostrar),
+                                      self.ultimo_codigo_busqueda, self.ultimo_param_busqueda)
 
         if lista_mermas is None:
             lista_mermas, hay_prox_pag = self.paginar_lista_merma(self.mermas_a_mostrar,
@@ -68,8 +71,18 @@ class ControladorMerma:
             idx_ui = (self.pagina_actual_lista_mermas - 1) * lineas_disp
 
         for compra in lista_mermas:
-            idx_ui += 1
-            self.vista.crear_elemento_tabla_merma(compra, idx_ui)
+            if self.ultimo_codigo_busqueda == 0:
+                idx_ui += 1
+                self.vista.crear_elemento_tabla_merma(compra, idx_ui)
+            elif self.ultimo_codigo_busqueda == 1:
+                idx_ui += 1
+                self.vista.crear_elemento_tabla_merma(compra, idx_ui)
+            elif self.ultimo_codigo_busqueda == 2:
+                idx_ui += 1
+                self.vista.crear_elemento_tabla_merma_por_tipo(compra, idx_ui)
+            elif self.ultimo_codigo_busqueda == 3:
+                idx_ui += 1
+                self.vista.crear_elemento_tabla_merma_por_insumo(compra, idx_ui)
 
         self.vista.refrescar_pantalla()
         self.vista.mostrar_menu_merma_prompt()
@@ -313,6 +326,8 @@ class ControladorMerma:
 
                 if resultados_busqueda and len(resultados_busqueda):
                     self.mermas_a_mostrar = resultados_busqueda
+                    self.ultimo_codigo_busqueda = 1
+                    self.ultimo_param_busqueda = f"{fecha_inicial} a {fecha_final}"
                 else:
                     self.vista.refrescar_pantalla()
                     self.vista.mostrar_mensaje_no_resultados_busqueda_av()
@@ -337,6 +352,8 @@ class ControladorMerma:
                 resultados_busqueda = self.servicio_merma.obtener_mermas_por_tipo(tipo_nombre)
                 if resultados_busqueda:
                     self.mermas_a_mostrar = resultados_busqueda
+                    self.ultimo_codigo_busqueda = 2
+                    self.ultimo_param_busqueda = opciones_tipo[tipo_num].nombre
                 else:
                     self.vista.refrescar_pantalla()
                     self.vista.mostrar_mensaje_no_resultados_busqueda_av()
@@ -362,6 +379,8 @@ class ControladorMerma:
 
                 if resultados_busqueda:
                     self.mermas_a_mostrar = resultados_busqueda
+                    self.ultimo_codigo_busqueda = 3
+                    self.ultimo_param_busqueda = lista_insumos[int(res)-1].nombre
                 else:
                     self.vista.refrescar_pantalla()
                     self.vista.mostrar_mensaje_no_resultados_busqueda_av()
@@ -372,6 +391,9 @@ class ControladorMerma:
                 # buscar todos
                 # asigna el valor a self.mermas_testeo la lista de todas las mermas con un servicio
                 self.mermas_a_mostrar = self.servicio_merma.obtener_mermas()
+                self.ultimo_codigo_busqueda = 0
+                self.ultimo_param_busqueda = None
+
                 self.mostrar_lista_mermas()
             case "5":
                 # volver a menú principal

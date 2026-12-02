@@ -23,8 +23,14 @@ class VistaMerma(VistaBase):
         super().__init__()
         self.console = console
 
-        self.tabla_merma = Table(title="Merma")
+        self.tabla_merma = Table()
         self.configurar_tabla_merma()
+
+        self.tabla_merma_por_tipo = Table()
+        self.configurar_tabla_merma_por_tipo()
+
+        self.tabla_merma_por_insumo = Table()
+        self.configurar_tabla_merma_por_insumo()
 
         self.tabla_detalles = Table(title="Detalles")
         self.configurar_tabla_detalles()
@@ -49,15 +55,33 @@ class VistaMerma(VistaBase):
         self.tabla_merma = Table(title="Merma")
         self.configurar_tabla_merma()
 
+        self.tabla_merma_por_insumo = Table()
+        self.configurar_tabla_merma_por_insumo()
+
+        self.tabla_merma_por_tipo = Table()
+        self.configurar_tabla_merma_por_tipo()
+
         self.tabla_detalles = Table(title="Detalles")
         self.configurar_tabla_detalles()
 
         self.crear_banda_opciones_principal()
 
-    def mostrar_toda_merma(self, pag_actual, total_pag):
+    def mostrar_toda_merma(self, pag_actual, total_pag, codigo_busqueda=0, param_busqueda=None):
         self.resetear_vista()
 
-        self.layout["main"].update(Align.center(self.tabla_merma, vertical="top"))
+        if codigo_busqueda == 0:
+            self.tabla_merma.title = "Merma"
+            self.layout["main"].update(Align.center(self.tabla_merma, vertical="top"))
+        elif codigo_busqueda == 1:
+            self.tabla_merma.title = f"Resultados de búsqueda por rango de fecha: {param_busqueda}"
+            self.layout["main"].update(Align.center(self.tabla_merma, vertical="top"))
+        elif codigo_busqueda == 2:
+            self.tabla_merma_por_tipo.title = f"Resultados de búsqueda por tipo de merma: {param_busqueda}"
+            self.layout["main"].update(Align.center(self.tabla_merma_por_tipo, vertical="top"))
+        elif codigo_busqueda == 3:
+            self.tabla_merma_por_insumo.title = f"Resultados de búsqueda por insumo: {param_busqueda}"
+            self.layout["main"].update(Align.center(self.tabla_merma_por_insumo, vertical="top"))
+
         self.mostrar_conteo_paginas(pag_actual, total_pag)
 
     def configurar_tabla_merma(self):
@@ -78,6 +102,32 @@ class VistaMerma(VistaBase):
     def crear_elemento_tabla_merma(self, merma: Merma, idx_ui:int):
         self.tabla_merma.add_row(str(merma.num), self._formatear_fecha(merma.fecha), str(merma.cantidad),
                                  merma.unidad_medida, merma.insumo.nombre, merma.tipo_merma.nombre, merma.descripcion)
+
+    def configurar_tabla_merma_por_tipo(self):
+        columnas = ["#", "Fecha", "Cantidad", "Unidad de medida", "Insumo", "Descripción"]
+
+        for columna in columnas:
+            if columna == "Descripción":
+                self.tabla_merma_por_tipo.add_column(columna, no_wrap=False)
+            else:
+                self.tabla_merma_por_tipo.add_column(columna)
+
+    def crear_elemento_tabla_merma_por_tipo(self, merma: Merma, idx_ui:int):
+        self.tabla_merma_por_tipo.add_row(str(merma.num), self._formatear_fecha(merma.fecha), str(merma.cantidad),
+                                 merma.unidad_medida, merma.insumo.nombre, merma.descripcion)
+
+    def configurar_tabla_merma_por_insumo(self):
+        columnas = ["#", "Fecha", "Cantidad", "Unidad de medida", "Tipo de merma", "Descripción"]
+
+        for columna in columnas:
+            if columna == "Descripción":
+                self.tabla_merma_por_insumo.add_column(columna, no_wrap=False)
+            else:
+                self.tabla_merma_por_insumo.add_column(columna)
+
+    def crear_elemento_tabla_merma_por_insumo(self, merma: Merma, idx_ui: int):
+        self.tabla_merma_por_insumo.add_row(str(merma.num), self._formatear_fecha(merma.fecha), str(merma.cantidad),
+                                 merma.unidad_medida, merma.tipo_merma.nombre, merma.descripcion)
 
     @staticmethod
     def _formatear_fecha(fecha) -> str:
