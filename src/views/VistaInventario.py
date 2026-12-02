@@ -57,6 +57,8 @@ class VistaInventario(VistaBase):
         self.configurar_tabla_detalles()
         self.tabla_busqueda_por_tipo = Table()
         self.configurar_tabla_insumos_por_tipo()
+        self.tabla_busqueda_por_marca = Table()
+        self.configurar_tabla_por_marca()
 
         self.crear_banda_opciones_principal()
 

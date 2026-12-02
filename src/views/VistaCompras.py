@@ -61,6 +61,10 @@ class VistaCompras(VistaBase):
         self.configurar_tabla_compras()
         self.tabla_detalles_menu = Table(title="Detalles")
         self.configurar_tabla_detalles_compra()
+        self.tabla_compras_por_prov = Table()
+        self.configurar_tabla_compras_por_prov()
+        self.tabla_compras_por_fecha = Table()
+        self.configurar_tabla_compras_por_fecha()
 
         self.crear_banda_opciones_principal()
 

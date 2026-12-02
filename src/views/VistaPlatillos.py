@@ -56,6 +56,8 @@ class VistaPlatillos(VistaBase):
         self.tabla_detalles.show_lines = True
         self.tabla_detalles.add_column(no_wrap=False)
         self.tabla_detalles.add_column(no_wrap=False)
+        self.tabla_platillos_por_categoria = Table()
+        self.configurar_tabla_por_categoria()
 
         self.crear_banda_opciones_principal()
 
